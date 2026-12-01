@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#5BB8F5">
 <meta property="og:title" content="Trung Thi — Full-stack Developer">
 <meta property="og:description" content="A desktop in the sky: drag the windows, throw the clouds. Next.js, NestJS, PostgreSQL, AI agents. Open to Intern / Fresher roles.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thimao12.github.io/">
+<meta property="og:image" content="https://thimao12.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trung Thi, Full-stack Developer: a window on a sky-blue desktop with clouds and folders.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -26,6 +33,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <symbol id="cl" viewBox="0 0 200 90"><g fill="#fff"><circle cx="62" cy="52" r="34"/><circle cx="108" cy="38" r="38"/><circle cx="148" cy="56" r="28"/><rect x="28" y="52" width="150" height="38" rx="19"/></g></symbol>
   <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 14 14 2M5 2h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="max" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="min" viewBox="0 0 16 16"><path d="M3 12.5h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 86 66"><path d="M3 13q0-10 10-10h22l8 9h30q10 0 10 10v41q0 10-10 10H13q-10 0-10-10z" fill="currentColor" stroke="#1B2240" stroke-width="3" stroke-linejoin="round"/><path d="M3 25h80" stroke="#1B2240" stroke-width="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 86 66"><rect x="3" y="6" width="80" height="56" rx="8" fill="currentColor" stroke="#1B2240" stroke-width="3"/><path d="M7 12l36 26 36-26" fill="none" stroke="#1B2240" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 86 66"><rect x="3" y="5" width="80" height="58" rx="8" fill="#fff" stroke="#1B2240" stroke-width="3"/><path d="M3 13q0-8 8-8h64q8 0 8 8v9H3z" fill="currentColor" stroke="#1B2240" stroke-width="3" stroke-linejoin="round"/><path d="M33 34l-9 8 9 8M53 34l9 8-9 8M46 31l-6 22" fill="none" stroke="#1B2240" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <a class="skip" href="#hello">Skip to content</a>
@@ -43,10 +54,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <div class="body">
         <h1 id="hello-h">Trung Thi</h1>
         <p class="role">Full-stack Developer</p>
-        <p>I'm a student developer who already ships real software: business systems used day to day, built end to end from the database schema to the UI and deployed with Docker. Lately I build tools that make AI coding agents work together.</p>
+        <p>I'm a student who already writes software that businesses run on every day. I like owning a feature from end to end: design the PostgreSQL schema, write the NestJS API, build the Next.js screens, then ship it with Docker.</p>
+        <p>About 2,100 GitHub contributions in the last year, most of them in private client repositories. Lately I build tools that make AI coding agents work as a team.</p>
         <p class="pill"><span class="dot" aria-hidden="true"></span>Open to Intern / Fresher roles</p>
         <div class="actions">
           <a class="btn btn-main" href="mailto:trungthi.le.thi@gmail.com">Email me</a>
+          <button class="btn btn-copy" type="button" data-copy="trungthi.le.thi@gmail.com" hidden><span aria-live="polite">Copy email</span></button>
           <a class="btn" href="https://github.com/thimao12">GitHub <svg class="ar"><use href="#arrow"/></svg></a>
         </div>
         <p class="hint"><svg class="hint-cur" viewBox="0 0 22 36" aria-hidden="true"><path d="M1 1v30l8-7 6 13 6-3-6-12h11z"/></svg>Drag any title bar and throw it. The clouds can be thrown too.</p>
@@ -54,9 +67,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </div>
   </section>
 
+  <nav class="icons" aria-label="Shortcuts">
+    <a class="icon" href="https://github.com/thimao12/AI_Duo" style="color:var(--lilac)"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>AI Duo</span></a>
+    <a class="icon" href="https://github.com/thimao12/Ex3" style="color:var(--mint)"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>FulfillOps</span></a>
+    <a class="icon" href="mailto:trungthi.le.thi@gmail.com" style="color:var(--sun)"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>email.me</span></a>
+    <a class="icon" href="https://github.com/thimao12" style="color:var(--sky-t)"><svg aria-hidden="true"><use href="#i-code"/></svg><span>GitHub</span></a>
+  </nav>
+
   <section class="win w-aiduo" id="ai-duo" aria-labelledby="aiduo-h" data-bar="lilac">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">ai_duo/</span><button class="max" type="button" aria-label="Focus AI Duo"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">ai_duo/</span><span class="bar-btns"><button class="min" type="button" aria-label="Minimize AI Duo" hidden><svg><use href="#min"/></svg></button><button class="max" type="button" aria-label="Focus AI Duo"><svg><use href="#max"/></svg></button></span></header>
       <div class="body">
         <h2 id="aiduo-h">AI Duo</h2>
         <p>Claude Code, Codex and Antigravity working as one team. A router picks the cheapest capable model for each role, then the agents either debate a plan or pair-program: one writes the change, the other reads the diff, runs the tests, and approves it or sends it back. Web app and CLI, resumable sessions, and repo locks that hold across processes.</p>
@@ -68,7 +88,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <section class="win w-stack" id="stack" aria-labelledby="stack-h" data-bar="sky">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">stack/</span><button class="max" type="button" aria-label="Focus Stack"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">stack/</span><span class="bar-btns"><button class="min" type="button" aria-label="Minimize Stack" hidden><svg><use href="#min"/></svg></button><button class="max" type="button" aria-label="Focus Stack"><svg><use href="#max"/></svg></button></span></header>
       <div class="body">
         <h2 id="stack-h">Stack</h2>
         <ul class="chips">
@@ -83,7 +103,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <section class="win w-fulfill" id="fulfillops" aria-labelledby="fulfill-h" data-bar="mint">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">fulfillops/</span><button class="max" type="button" aria-label="Focus FulfillOps"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">fulfillops/</span><span class="bar-btns"><button class="min" type="button" aria-label="Minimize FulfillOps" hidden><svg><use href="#min"/></svg></button><button class="max" type="button" aria-label="Focus FulfillOps"><svg><use href="#max"/></svg></button></span></header>
       <div class="body">
         <h2 id="fulfill-h">FulfillOps</h2>
         <p>Order operations for multi-channel sellers: batch picking, packing optimization and shipping-fee comparison.</p>
@@ -95,7 +115,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <section class="win w-client" id="client" aria-labelledby="client-h" data-bar="lilac">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">client_work.txt</span><button class="max" type="button" aria-label="Focus Client work"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">client_work.txt</span><span class="bar-btns"><button class="min" type="button" aria-label="Minimize Client work" hidden><svg><use href="#min"/></svg></button><button class="max" type="button" aria-label="Focus Client work"><svg><use href="#max"/></svg></button></span></header>
       <div class="body">
         <h2 id="client-h">Client work</h2>
         <p>Built for real businesses; the repositories are private.</p>
@@ -110,7 +130,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <section class="win w-note" id="note" aria-labelledby="note-h" data-bar="sun" lang="vi">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">loi_chao.txt</span><button class="max" type="button" aria-label="Tập trung vào lời chào"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">loi_chao.txt</span><span class="bar-btns"><button class="min" type="button" aria-label="Thu nhỏ lời chào" hidden><svg><use href="#min"/></svg></button><button class="max" type="button" aria-label="Tập trung vào lời chào"><svg><use href="#max"/></svg></button></span></header>
       <div class="body">
         <h2 id="note-h">Xin chào!</h2>
         <p>Mình là sinh viên, đang tìm vị trí Full-stack Developer (Intern / Fresher). Rất mong được trao đổi với bạn qua <a href="mailto:trungthi.le.thi@gmail.com">trungthi.le.thi@gmail.com</a>.</p>
@@ -126,7 +146,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <nav class="taskbar" aria-label="Windows">
   <a class="tb-start" href="#hello">Trung Thi</a>
   <div class="tb-tabs">
-    <a href="#ai-duo">ai_duo/</a><a href="#fulfillops">fulfillops/</a><a href="#stack">stack/</a><a href="#client">client_work.txt</a>
+    <a href="#ai-duo">ai_duo/</a><a href="#fulfillops">fulfillops/</a><a href="#stack">stack/</a><a href="#client">client_work.txt</a><a href="#note">loi_chao.txt</a>
   </div>
   <a class="tb-mail" href="mailto:trungthi.le.thi@gmail.com">Email me</a>
   <button class="tb-pause" type="button" aria-pressed="false" aria-label="Pause the sky animation"><svg viewBox="0 0 200 90" aria-hidden="true"><use href="#cl"/></svg><time aria-hidden="true"></time></button>

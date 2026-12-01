@@ -6,6 +6,25 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // copy email: for recruiters whose browser has no mail app behind mailto
+  const copy = $(".btn-copy");
+  if (copy && navigator.clipboard) {
+    const label = $("span", copy);
+    let timer = 0;
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy);
+        label.textContent = "Copied";
+        copy.classList.add("is-done");
+      } catch {
+        label.textContent = copy.dataset.copy; // could not reach the clipboard: show the address to copy by hand
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = "Copy email"; copy.classList.remove("is-done"); }, 2400);
+    });
+  }
+
   // taskbar clock
   const time = $(".tb-pause time");
   const tick = () => {
@@ -89,8 +108,12 @@
   }
 
   // ---- one drag behaviour for windows, chips and clouds ----
-  function grabbable(el, { trigger = el, anchor = el, home = true, bob = null, onPress } = {}) {
-    let back = null;
+  function grabbable(el, { trigger = el, anchor = el, home = true, bob = null, onPress, link = false } = {}) {
+    let back = null, moved = false;
+    if (link) {
+      el.draggable = false;
+      el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    }
     const settle = () => { if (tethered === el) teth.classList.remove("on"); bob && !paused && !focused && bob.resume(); };
     const goHome = () => {
       if (!home) return;
@@ -103,8 +126,9 @@
       });
     };
     Draggable.create(el, {
-      trigger, type: "x,y", inertia: !reduce, zIndexBoost: false, dragClickables: false,
-      onPress() { back && back.kill(); bob && bob.pause(); onPress && onPress(); },
+      trigger, type: "x,y", inertia: !reduce, zIndexBoost: false, dragClickables: link,
+      onPress() { moved = false; back && back.kill(); bob && bob.pause(); onPress && onPress(); },
+      onDragStart() { moved = true; },
       onDrag() { home && tether(el, anchor); mark(el); },
       onThrowUpdate() { home && tether(el, anchor); mark(el); },
       onRelease() { if (!this.isThrowing) goHome(); },
@@ -124,8 +148,16 @@
     grabbable(w, { trigger: $(".bar", w), anchor: $(".bar", w), bob, onPress: () => front(w) });
   });
 
+  // desktop icons: bob, and on a mouse they can be dragged; a plain click opens them
+  const fine = matchMedia("(pointer: fine)").matches;
+  const iconBobs = $$(".icon").map((ic, i) => {
+    const bob = gsap.to($("svg", ic), { y: -7, duration: gsap.utils.random(2.2, 3.2), ease: "sine.inOut", yoyo: true, repeat: -1, delay: i * 0.45, paused: reduce });
+    if (fine) grabbable(ic, { link: true, bob, onPress: () => front(ic) });
+    return bob;
+  });
+
   // stack chips are magnets: throw one, it comes back to its slot
-  if (matchMedia("(pointer: fine)").matches) $$(".chips li").forEach((c) => {
+  if (fine) $$(".chips li").forEach((c) => {
     const w = c.closest(".win");
     grabbable(c, { onPress: () => { front(w); c.style.zIndex = 2; } });
   });
@@ -148,15 +180,53 @@
   addEventListener("resize", () => drifts.forEach((t) => { const p = t.progress(); t.invalidate().progress(p); }));
 
   // taskbar tabs: jump to the window and nudge it so the eye finds it
-  $$(".taskbar a[href^='#']").forEach((a) => a.addEventListener("click", () => {
+  // minimize: the window shrinks into its taskbar tab; the tab (dashed) brings it back
+  const tabFor = (w) => $(`.tb-tabs a[href="#${w.id}"]`);
+  const minimized = new Set();
+  function minimize(w) {
+    const tab = tabFor(w);
+    if (!tab || minimized.has(w)) return;
+    if (focused === w) unfocus(false);
+    gsap.killTweensOf(w);
+    if (tethered === w) teth.classList.remove("on");
+    const r = w.getBoundingClientRect(), t = tab.getBoundingClientRect();
+    minimized.add(w);
+    gsap.to(w, {
+      x: gsap.getProperty(w, "x") + t.left + t.width / 2 - (r.left + r.width / 2),
+      y: gsap.getProperty(w, "y") + t.top + t.height / 2 - (r.top + r.height / 2),
+      scale: 0.06, autoAlpha: 0, duration: reduce ? 0 : 0.55, ease: "power3.in",
+    });
+    tab.classList.add("is-min");
+    tab.setAttribute("aria-label", `${tab.textContent}, minimized. Restore`);
+    tab.focus();
+  }
+  function restore(w, refocus = true) {
+    const tab = tabFor(w);
+    minimized.delete(w);
+    tab.classList.remove("is-min");
+    tab.removeAttribute("aria-label");
+    front(w);
+    gsap.to(w, { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: reduce ? 0 : 0.7, ease: "expo.out" });
+    if (refocus) $(".min", w).focus({ preventScroll: true });
+  }
+  const wide = matchMedia("(min-width: 901px)");
+  $$(".min").forEach((b) => {
+    b.hidden = false;
+    b.addEventListener("click", () => minimize(b.closest(".win")));
+  });
+  // the tabs hide on narrow screens, so nothing may stay minimized there
+  wide.addEventListener("change", () => { if (!wide.matches) [...minimized].forEach((w) => restore(w, false)); });
+
+  $$(".taskbar a[href^='#']").forEach((a) => a.addEventListener("click", (e) => {
     const w = $(a.getAttribute("href"));
     if (!w) return;
+    if (minimized.has(w)) { e.preventDefault(); return restore(w); }
     front(w);
     if (!reduce) gsap.fromTo($(".win-in", w), { scale: 1 }, { scale: 1.035, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out", delay: 0.15 });
   }));
 
   // pause switch for the ambient motion (bobbing, drifting); dragging keeps working while paused
-  const bobSet = new Set(bobs.values()), ambient = [...bobSet, ...drifts];
+  const bobSet = new Set(bobs.values()), ambient = [...bobSet, ...iconBobs, ...drifts];
   const pauseBtn = $(".tb-pause");
   let paused = reduce;
   const applyMotion = () => {

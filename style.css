@@ -18,6 +18,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
 body {
@@ -28,7 +29,7 @@ body {
   background: var(--sky-b);
 }
 ::selection { background: var(--sun); color: var(--ink); }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -89,13 +90,16 @@ ul { padding: 0; list-style: none; }
 [data-bar="mint"] .bar { background: var(--mint); }
 [data-bar="sky"] .bar { background: var(--sky-t); }
 .bar-t { font-weight: 700; font-size: 16px; }
-.max {
+.bar-btns { display: flex; gap: 6px; }
+.max, .min {
   width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer;
   background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 9px;
   transition: transform .15s var(--ease), background .15s;
 }
-.max svg { width: 14px; height: 14px; }
-.max:hover { background: var(--sky-b); transform: scale(1.08); }
+.max svg, .min svg { width: 14px; height: 14px; }
+.max:hover, .min:hover { background: var(--sky-b); transform: scale(1.08); }
+.max:active, .min:active { transform: scale(.94); }
+.max[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 .body { padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 14px; }
 .body p { max-width: 60ch; text-wrap: pretty; }
@@ -122,6 +126,8 @@ h2 { font-weight: 800; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter
 .btn:hover { transform: translateY(-3px); box-shadow: 0 14px 22px rgba(27, 34, 64, .2); }
 .btn:active { transform: translateY(1px); box-shadow: 0 4px 8px rgba(27, 34, 64, .16); }
 .btn-main { background: var(--sun); }
+button.btn { font-family: inherit; color: var(--ink); cursor: pointer; }
+.btn-copy.is-done { background: var(--mint); }
 .ar { width: .8em; height: .8em; flex: none; }
 
 .hint { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink2); font-size: 15px; }
@@ -145,6 +151,25 @@ h2 { font-weight: 800; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter
 .chips li:nth-child(4n) { background: #FFF4CC; }
 .chips li:active { cursor: grabbing; }
 
+/* desktop shortcuts: drawn icons that open a link, and can be dragged like everything else */
+.icons {
+  grid-column: 12 / 13; grid-row: 1 / 4; pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 30px; padding-top: 12px;
+}
+.icon {
+  display: grid; justify-items: center; gap: 8px; width: 96px; text-decoration: none; touch-action: manipulation;
+  -webkit-user-drag: none; user-select: none;
+}
+.icon svg { width: 76px; height: 58px; overflow: visible; filter: drop-shadow(0 8px 8px rgba(27, 34, 64, .18)); }
+.icon span {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; padding: 2px 9px;
+  font-weight: 700; font-size: 15px; color: var(--ink); white-space: nowrap; transition: background .15s;
+}
+.icon:hover span, .icon:focus-visible span { background: var(--sun); }
+.icon:focus-visible { outline: none; }
+.icon:focus-visible span { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (pointer: fine) { .icon { cursor: grab; } .icon:active { cursor: grabbing; } }
+
 .list li { border-top: 2px solid var(--ink); padding: 10px 0; font-weight: 700; }
 .list li:last-child { border-bottom: 2px solid var(--ink); }
 .w-note .win-in { background: #FFF6CF; }
@@ -154,7 +179,8 @@ h2 { font-weight: 800; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter
 /* the scrim sits between sky and desk (it catches outside clicks); the other windows fade back */
 .scrim { position: fixed; inset: 0; z-index: 1; background: rgba(27, 34, 64, .35); }
 .win { transition: opacity .3s var(--ease), filter .3s var(--ease); }
-.desk.has-focus .win:not(.is-focused) { opacity: .28; filter: saturate(.6) blur(1.5px); }
+.icons { transition: opacity .3s var(--ease), filter .3s var(--ease); }
+.desk.has-focus .win:not(.is-focused), .desk.has-focus .icons { opacity: .28; filter: saturate(.6) blur(1.5px); }
 .win.is-focused { z-index: 999 !important; }
 
 /* ---------- tether + wake: drawn while something is away from home ---------- */
@@ -175,7 +201,11 @@ h2 { font-weight: 800; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter
 .taskbar a:focus-visible { outline-color: var(--sun); }
 .tb-start { background: var(--sun); color: var(--ink); font-weight: 800 !important; font-size: 18px; }
 .tb-tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tb-tabs a { position: relative; }
 .tb-tabs a:hover, .tb-mail:hover { background: rgba(255, 255, 255, .14); }
+/* a minimized window's tab: dashed outline until it is restored */
+.tb-tabs a.is-min { outline: 2px dashed rgba(255, 255, 255, .55); outline-offset: -4px; color: rgba(255, 255, 255, .8); }
+.tb-tabs a.is-min:focus-visible { outline: 3px solid var(--sun); }
 .tb-mail { border: 2px solid rgba(255, 255, 255, .5); }
 /* the cloud + clock is the pause switch for all ambient motion (bobbing, drifting) */
 .tb-pause {
@@ -190,8 +220,15 @@ h2 { font-weight: 800; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter
 .tb-pause[aria-pressed="true"] svg { opacity: .45; }
 .still .dot { animation: none; }
 
+@media (max-width: 1199px) and (min-width: 901px) {
+  .icons { grid-column: 1 / -1; grid-row: 4; flex-direction: row; justify-content: center; gap: 40px; padding: 0; }
+}
 @media (max-width: 900px) {
   .desk { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 104px; }
+  .icons { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: space-around; gap: 8px; padding: 4px 0; }
+  .icon { width: auto; }
+  .icon svg { width: 60px; height: 46px; }
+  .min { display: none; }
   .win { grid-column: 1 !important; grid-row: auto !important; margin-top: 0 !important; }
   .w-note { rotate: .8deg; }
   .tb-tabs { display: none; }
