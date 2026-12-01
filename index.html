@@ -11,7 +11,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500);</script>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 <!--
@@ -41,7 +41,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="win-in">
       <header class="bar"><span class="bar-t">hello.txt</span><button class="max" type="button" aria-label="Focus hello.txt"><svg><use href="#max"/></svg></button></header>
       <div class="body">
-        <p class="hi">Hi, I'm</p>
         <h1 id="hello-h">Trung Thi</h1>
         <p class="role">Full-stack Developer</p>
         <p>I'm a student developer who already ships real software: business systems used day to day, built end to end from the database schema to the UI and deployed with Docker. Lately I build tools that make AI coding agents work together.</p>
@@ -111,7 +110,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <section class="win w-note" id="note" aria-labelledby="note-h" data-bar="sun" lang="vi">
     <div class="win-in">
-      <header class="bar"><span class="bar-t">loi_chao.txt</span><button class="max" type="button" aria-label="Phóng to lời chào"><svg><use href="#max"/></svg></button></header>
+      <header class="bar"><span class="bar-t">loi_chao.txt</span><button class="max" type="button" aria-label="Tập trung vào lời chào"><svg><use href="#max"/></svg></button></header>
       <div class="body">
         <h2 id="note-h">Xin chào!</h2>
         <p>Mình là sinh viên, đang tìm vị trí Full-stack Developer (Intern / Fresher). Rất mong được trao đổi với bạn qua <a href="mailto:trungthi.le.thi@gmail.com">trungthi.le.thi@gmail.com</a>.</p>
@@ -130,7 +129,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <a href="#ai-duo">ai_duo/</a><a href="#fulfillops">fulfillops/</a><a href="#stack">stack/</a><a href="#client">client_work.txt</a>
   </div>
   <a class="tb-mail" href="mailto:trungthi.le.thi@gmail.com">Email me</a>
-  <span class="tb-clock" aria-hidden="true"><svg viewBox="0 0 200 90"><use href="#cl"/></svg><time></time></span>
+  <button class="tb-pause" type="button" aria-pressed="false" aria-label="Pause the sky animation"><svg viewBox="0 0 200 90" aria-hidden="true"><use href="#cl"/></svg><time aria-hidden="true"></time></button>
 </nav>
 
 <script src="vendor/gsap.min.js" defer></script>

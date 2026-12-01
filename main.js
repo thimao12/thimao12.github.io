@@ -7,7 +7,7 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // taskbar clock
-  const time = $(".tb-clock time");
+  const time = $(".tb-pause time");
   const tick = () => {
     const d = new Date();
     time.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -17,19 +17,25 @@
 
   // focus mode: one window above a scrim, everything else dimmed (works without GSAP)
   const scrim = $(".scrim"), desk = $(".desk");
-  let focused = null;
+  let focused = null, onFocusChange = () => {};
   const btnOf = (w) => $(".max", w);
-  function unfocus() {
+  function unfocus(returnFocus = true) {
     if (!focused) return;
-    focused.classList.remove("is-focused");
-    btnOf(focused).setAttribute("aria-pressed", "false");
+    const w = focused;
+    w.classList.remove("is-focused");
+    btnOf(w).setAttribute("aria-pressed", "false");
     focused = null; scrim.hidden = true; desk.classList.remove("has-focus");
+    if (returnFocus) btnOf(w).focus();
+    onFocusChange();
   }
   function focusWin(w) {
-    unfocus();
+    unfocus(false);
     focused = w; w.classList.add("is-focused"); scrim.hidden = false; desk.classList.add("has-focus");
     btnOf(w).setAttribute("aria-pressed", "true");
+    w.tabIndex = -1; w.focus({ preventScroll: true });
+    onFocusChange();
   }
+  $$(".taskbar a[href^='#']").forEach((a) => a.addEventListener("click", () => unfocus(false)));
   $$(".max").forEach((b) => {
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", () => { const w = b.closest(".win"); focused === w ? unfocus() : focusWin(w); });
@@ -37,8 +43,7 @@
   scrim.addEventListener("click", unfocus);
   addEventListener("keydown", (e) => { if (e.key === "Escape") unfocus(); });
 
-  const ready = () => root.classList.add("ready");
-  if (!window.gsap || !window.Draggable || !window.InertiaPlugin) return ready();
+  if (!window.gsap || !window.Draggable || !window.InertiaPlugin) return;
   gsap.registerPlugin(Draggable, InertiaPlugin);
 
   let z = 10;
@@ -74,8 +79,8 @@
   // ---- tether: dashed line from the home pin to whatever is away from home ----
   const teth = $(".tether"), line = $("line", teth), pin = $("circle", teth);
   let tethered = null;
-  function tether(el) {
-    const r = el.getBoundingClientRect();
+  function tether(el, anchor = el) {
+    const r = anchor.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const hx = x - gsap.getProperty(el, "x"), hy = y - gsap.getProperty(el, "y");
     tethered = el; teth.classList.add("on");
@@ -84,22 +89,24 @@
   }
 
   // ---- one drag behaviour for windows, chips and clouds ----
-  function grabbable(el, { trigger = el, home = true, bob = null, onPress } = {}) {
+  function grabbable(el, { trigger = el, anchor = el, home = true, bob = null, onPress } = {}) {
     let back = null;
+    const settle = () => { if (tethered === el) teth.classList.remove("on"); bob && !paused && !focused && bob.resume(); };
     const goHome = () => {
       if (!home) return;
+      if (!gsap.getProperty(el, "x") && !gsap.getProperty(el, "y")) return settle(); // a click, not a drag
       back = gsap.to(el, {
         x: 0, y: 0, delay: reduce ? 0 : 0.35, duration: reduce ? 0.3 : 1.4,
         ease: reduce ? "power2.out" : "elastic.out(1, 0.55)",
-        onUpdate: () => tether(el),
-        onComplete: () => { if (tethered === el) teth.classList.remove("on"); bob && bob.resume(); },
+        onUpdate: () => tether(el, anchor),
+        onComplete: settle,
       });
     };
     Draggable.create(el, {
-      trigger, type: "x,y", inertia: !reduce, zIndexBoost: false,
+      trigger, type: "x,y", inertia: !reduce, zIndexBoost: false, dragClickables: false,
       onPress() { back && back.kill(); bob && bob.pause(); onPress && onPress(); },
-      onDrag() { home ? tether(el) : null; mark(el); },
-      onThrowUpdate() { home ? tether(el) : null; mark(el); },
+      onDrag() { home && tether(el, anchor); mark(el); },
+      onThrowUpdate() { home && tether(el, anchor); mark(el); },
       onRelease() { if (!this.isThrowing) goHome(); },
       onThrowComplete: goHome,
     });
@@ -110,15 +117,15 @@
   const bobs = new Map();
   wins.forEach((w, i) => {
     const inner = $(".win-in", w);
-    const bob = reduce ? null : gsap.to(inner, {
-      y: -9, duration: gsap.utils.random(2.6, 3.8), ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1 + i * 0.3,
+    const bob = gsap.to(inner, {
+      y: -9, duration: gsap.utils.random(2.6, 3.8), ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1 + i * 0.3, paused: reduce,
     });
     bobs.set(w, bob);
-    grabbable(w, { trigger: $(".bar", w), bob, onPress: () => front(w) });
+    grabbable(w, { trigger: $(".bar", w), anchor: $(".bar", w), bob, onPress: () => front(w) });
   });
 
   // stack chips are magnets: throw one, it comes back to its slot
-  $$(".chips li").forEach((c) => {
+  if (matchMedia("(pointer: fine)").matches) $$(".chips li").forEach((c) => {
     const w = c.closest(".win");
     grabbable(c, { onPress: () => { front(w); c.style.zIndex = 2; } });
   });
@@ -136,7 +143,6 @@
       x: () => innerWidth + 40, duration: sec, ease: "none", repeat: -1, invalidateOnRefresh: true,
     });
     tw.progress((i * 0.37) % 1);
-    if (reduce) tw.pause();
     return tw;
   });
   addEventListener("resize", () => drifts.forEach((t) => { const p = t.progress(); t.invalidate().progress(p); }));
@@ -149,10 +155,23 @@
     if (!reduce) gsap.fromTo($(".win-in", w), { scale: 1 }, { scale: 1.035, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out", delay: 0.15 });
   }));
 
-  // opening: the windows pop onto the desk one after another
-  ready();
+  // pause switch for the ambient motion (bobbing, drifting); dragging keeps working while paused
+  const bobSet = new Set(bobs.values()), ambient = [...bobSet, ...drifts];
+  const pauseBtn = $(".tb-pause");
+  let paused = reduce;
+  const applyMotion = () => {
+    ambient.forEach((t) => (paused || (focused && bobSet.has(t)) ? t.pause() : t.resume()));
+    pauseBtn.setAttribute("aria-pressed", String(paused));
+    pauseBtn.setAttribute("aria-label", paused ? "Play the sky animation" : "Pause the sky animation");
+    root.classList.toggle("still", paused);
+  };
+  pauseBtn.addEventListener("click", () => { paused = !paused; applyMotion(); });
+  onFocusChange = applyMotion; // nothing bobs behind a focused window
+  applyMotion();
+
+  // opening: the windows settle onto the desk one after another (they start visible; only position moves)
   if (!reduce) {
-    gsap.from($$(".win-in"), { yPercent: 14, scale: 0.94, autoAlpha: 0, duration: 0.9, stagger: 0.09, ease: "expo.out", clearProps: "scale,yPercent" });
+    gsap.from($$(".win-in"), { yPercent: 10, scale: 0.96, duration: 0.9, stagger: 0.08, ease: "expo.out", clearProps: "scale,yPercent" });
     gsap.from(".taskbar", { yPercent: 140, duration: 0.8, ease: "expo.out", delay: 0.25 });
   }
 })();
