@@ -126,8 +126,13 @@ ul { padding: 0; list-style: none; }
   margin-bottom: clamp(36px, 6vw, 80px);
   text-wrap: balance;
 }
+/* grid rules are drawn: main.js animates --r from 0 */
+.project::before, .client::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--paper);
+  transform: scaleX(var(--r, 1)); transform-origin: left;
+}
 .project {
-  border-top: 3px solid var(--paper);
+  position: relative;
   padding: clamp(18px, 2vw, 28px) 0 clamp(48px, 7vw, 96px);
   display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gut);
 }
@@ -154,7 +159,7 @@ ul { padding: 0; list-style: none; }
 .meta { margin-top: 14px; font-weight: 700; color: var(--red); }
 
 .client {
-  border-top: 3px solid var(--paper);
+  position: relative;
   padding-top: clamp(18px, 2vw, 28px);
   display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gut);
 }
@@ -183,7 +188,7 @@ ul { padding: 0; list-style: none; }
 .band:nth-child(4) { background: var(--s4); color: var(--ink); }
 .band:nth-child(5) { background: var(--s5); color: var(--ink); }
 .band h3 {
-  font-weight: 800; font-size: clamp(18px, 1.9vw, 26px); letter-spacing: .01em;
+  font-weight: 900; font-size: clamp(18px, 1.9vw, 26px); letter-spacing: .01em;
   padding-bottom: 12px; border-bottom: 2px solid currentColor; margin-bottom: 16px;
 }
 .band ul { font-size: clamp(17px, 2vw, 28px); line-height: 1.4; }
@@ -220,3 +225,6 @@ ul { padding: 0; list-style: none; }
 
 /* hidden only until the motion script has split the type; .ready is also set by a timeout */
 .js:not(.ready) .name, .js:not(.ready) .program, .js:not(.ready) .bar-in { visibility: hidden; }
+/* the intro's start states, so the rule and bar do not paint once and then re-enter */
+.js:not(.ready) .hero-rule { transform: scaleX(0); }
+.js:not(.ready) .bar { transform: translateY(100%); }
