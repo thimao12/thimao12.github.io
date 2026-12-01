@@ -5,116 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trung Thi — Full-stack Developer</title>
 <meta name="description" content="Trung Thi, student Full-stack Developer: Next.js, NestJS, PostgreSQL. Open to Intern / Fresher roles.">
-<meta name="theme-color" content="#E4202A">
+<meta name="theme-color" content="#5BB8F5">
 <meta property="og:title" content="Trung Thi — Full-stack Developer">
-<meta property="og:description" content="Next.js, NestJS, PostgreSQL. ERP, CRM, e-commerce. AI agents that code and review. Open to Intern / Fresher roles.">
+<meta property="og:description" content="A desktop in the sky: drag the windows, throw the clouds. Next.js, NestJS, PostgreSQL, AI agents. Open to Intern / Fresher roles.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>
-  document.documentElement.classList.add("js");
-  // fail-safe: if the motion script never runs, show the page as set
-  setTimeout(function () { document.documentElement.classList.add("ready"); }, 2500);
-</script>
+<script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("ready")},2500);</script>
 </head>
 <body>
 <!--
-THESIS: The profile poster becomes a live sheet: the name is set letter by letter, then the black action bar rises to become the stage for the work. Refuses the dark terminal portfolio and the card-grid personal site.
-OWN-WORLD: Signal red #E4202A field, ink #000, paper #fff, red test-strip exposures; Archivo 900/700/500 only; flush-left 12-col grid, 3px rules, square corners, no shadows.
-STORY: The recruiter reads name, role and program in one viewport, scrolls into two real projects and client work, sees the stack, and emails.
-FIRST VIEWPORT: Full-height red sheet: thin nav over a 3px rule; TRUNG fills the measure in black; THI in white with role, rule and Build/Ship/Automate beside it; black bar at the foot with the email and availability.
-FORM: Swiss Grid Poster extended to the web; seed b166e4b5. Signature interaction: the bar-to-stage curtain on scroll (GSAP ScrollTrigger). Supporting: hero letters rise from their baselines once (SplitText masks); grid rules draw in as sections arrive; the stack is exposed band by band.
+THESIS: The portfolio is a computer desktop floating in the sky: every window, chip and cloud can be grabbed, thrown, and drifts home. Refuses the dark gradient card-grid portfolio and the red Swiss poster it replaces.
+OWN-WORLD: Sky gradient #5BB8F5→#D4EEFF with drifting white clouds and mint hills; generic windows (white body, 3px ink #1B2240 frame, 14px radius, coloured titlebars in sun #FFD23F / lilac #C9B8FF / mint #9BE7C4); Bricolage Grotesque 800/700/500; soft offset shadows; no red.
+STORY: The recruiter reads hello.txt (name, role, availability, email), opens the project windows, plays for a few seconds, and emails.
+FIRST VIEWPORT: Sky desktop. hello.txt window top-left with Trung Thi at display size, the role, an availability pill and Email me / GitHub buttons; ai_duo/ window top-right; stack/ and fulfillops/ windows below; clouds drifting behind; taskbar fixed at the foot.
+FORM: Daydream Desktop, assigned #3 of 7; seed d1e64541. Signature interaction: drag a title bar, throw it (GSAP Draggable + Inertia); a dashed tether to its home pin shows while it is away, a fading wake marks its speed, then it floats home. Raises: speed wake (plankton), spring tether home (tensegrity), focus dims the rest (detector).
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
 -->
-<a class="skip" href="#work">Skip to work</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cl" viewBox="0 0 200 90"><g fill="#fff"><circle cx="62" cy="52" r="34"/><circle cx="108" cy="38" r="38"/><circle cx="148" cy="56" r="28"/><rect x="28" y="52" width="150" height="38" rx="19"/></g></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M2 14 14 2M5 2h9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="max" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+</svg>
 
-<header class="hero" id="top">
-  <nav class="nav" aria-label="Sections">
-    <a href="#work">Work</a>
-    <a href="#stack">Stack</a>
-    <a href="#contact">Contact</a>
-    <a href="https://github.com/thimao12">GitHub</a>
-  </nav>
-  <div class="rule hero-rule" aria-hidden="true"></div>
+<a class="skip" href="#hello">Skip to content</a>
 
-  <h1 class="name" aria-label="Trung Thi">
-    <span class="l1"><span class="w">TRUNG</span></span>
-    <span class="l2"><span class="w">THI</span></span>
-  </h1>
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="clouds"></div>
+  <div class="hill hill-a"></div><div class="hill hill-b"></div>
+</div>
 
-  <div class="program">
-    <p class="role">Full-stack Developer</p>
-    <div class="rule" aria-hidden="true"></div>
-    <dl>
-      <div><dt>Build</dt><dd>Next.js, NestJS, PostgreSQL</dd></div>
-      <div><dt>Ship</dt><dd>ERP, CRM, e-commerce</dd></div>
-      <div><dt>Automate</dt><dd>AI agents that code &amp; review</dd></div>
-    </dl>
-  </div>
+<main class="desk" id="desk">
+  <section class="win w-hello" id="hello" aria-labelledby="hello-h" data-bar="sun">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">hello.txt</span><button class="max" type="button" aria-label="Focus hello.txt"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <p class="hi">Hi, I'm</p>
+        <h1 id="hello-h">Trung Thi</h1>
+        <p class="role">Full-stack Developer</p>
+        <p>I'm a student developer who already ships real software: business systems used day to day, built end to end from the database schema to the UI and deployed with Docker. Lately I build tools that make AI coding agents work together.</p>
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Open to Intern / Fresher roles</p>
+        <div class="actions">
+          <a class="btn btn-main" href="mailto:trungthi.le.thi@gmail.com">Email me</a>
+          <a class="btn" href="https://github.com/thimao12">GitHub <svg class="ar"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="hint"><svg class="hint-cur" viewBox="0 0 22 36" aria-hidden="true"><path d="M1 1v30l8-7 6 13 6-3-6-12h11z"/></svg>Drag any title bar and throw it. The clouds can be thrown too.</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="bar"><div class="bar-in">
-    <a href="mailto:trungthi.le.thi@gmail.com">trungthi.le.thi@gmail.com</a>
-    <span>Open to Intern / Fresher roles</span>
-  </div></div>
-</header>
-
-<main>
-  <section class="work" id="work" aria-labelledby="work-h">
-    <h2 id="work-h" class="section-h">Selected work</h2>
-
-    <article class="project">
-      <h3 class="project-name"><a href="https://github.com/thimao12/AI_Duo">AI Duo<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 38 10M16 10h22v22"/></svg></a></h3>
-      <div class="project-body">
+  <section class="win w-aiduo" id="ai-duo" aria-labelledby="aiduo-h" data-bar="lilac">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">ai_duo/</span><button class="max" type="button" aria-label="Focus AI Duo"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <h2 id="aiduo-h">AI Duo</h2>
         <p>Claude Code, Codex and Antigravity working as one team. A router picks the cheapest capable model for each role, then the agents either debate a plan or pair-program: one writes the change, the other reads the diff, runs the tests, and approves it or sends it back. Web app and CLI, resumable sessions, and repo locks that hold across processes.</p>
-        <p class="meta">TypeScript · Node.js · React</p>
+        <ul class="tags" aria-label="Built with"><li>TypeScript</li><li>Node.js</li><li>React</li></ul>
+        <a class="link" href="https://github.com/thimao12/AI_Duo">View repo <svg class="ar"><use href="#arrow"/></svg></a>
       </div>
-    </article>
+    </div>
+  </section>
 
-    <article class="project">
-      <h3 class="project-name"><a href="https://github.com/thimao12/Ex3">FulfillOps<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 38 10M16 10h22v22"/></svg></a></h3>
-      <div class="project-body">
+  <section class="win w-stack" id="stack" aria-labelledby="stack-h" data-bar="sky">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">stack/</span><button class="max" type="button" aria-label="Focus Stack"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <h2 id="stack-h">Stack</h2>
+        <ul class="chips">
+          <li>TypeScript</li><li>JavaScript</li><li>Python</li><li>Dart</li>
+          <li>Next.js</li><li>React</li><li>Vue.js</li><li>Tailwind CSS</li>
+          <li>NestJS</li><li>Node.js</li><li>Prisma</li><li>PostgreSQL</li><li>Socket.io</li>
+          <li>Flutter</li><li>Docker</li><li>Git</li><li>Claude Code</li><li>Codex</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="win w-fulfill" id="fulfillops" aria-labelledby="fulfill-h" data-bar="mint">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">fulfillops/</span><button class="max" type="button" aria-label="Focus FulfillOps"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <h2 id="fulfill-h">FulfillOps</h2>
         <p>Order operations for multi-channel sellers: batch picking, packing optimization and shipping-fee comparison.</p>
-        <p class="meta">Next.js · NestJS · Prisma · PostgreSQL · repo: Ex3</p>
+        <ul class="tags" aria-label="Built with"><li>Next.js</li><li>NestJS</li><li>Prisma</li><li>PostgreSQL</li></ul>
+        <a class="link" href="https://github.com/thimao12/Ex3">View repo (Ex3) <svg class="ar"><use href="#arrow"/></svg></a>
       </div>
-    </article>
-
-    <div class="client">
-      <h3>Client work</h3>
-      <p>Built for real businesses; the repositories are private.</p>
-      <ul>
-        <li>ERP and CRM systems for businesses</li>
-        <li>Staff and location management with realtime updates (Socket.io)</li>
-        <li>E-commerce storefront and admin</li>
-      </ul>
     </div>
   </section>
 
-  <section class="stack" id="stack" aria-labelledby="stack-h">
-    <h2 id="stack-h" class="section-h">Stack</h2>
-    <div class="strip">
-      <div class="band"><h3>Languages</h3><ul><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>Dart</li></ul></div>
-      <div class="band"><h3>Frontend</h3><ul><li>Next.js</li><li>React</li><li>Vue.js</li><li>Tailwind CSS</li></ul></div>
-      <div class="band"><h3>Backend</h3><ul><li>NestJS</li><li>Node.js</li><li>Prisma</li><li>PostgreSQL</li><li>Socket.io</li></ul></div>
-      <div class="band"><h3>Mobile</h3><ul><li>Flutter</li></ul></div>
-      <div class="band"><h3>Tooling</h3><ul><li>Docker</li><li>Git</li><li>Claude Code</li><li>Codex</li></ul></div>
+  <section class="win w-client" id="client" aria-labelledby="client-h" data-bar="lilac">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">client_work.txt</span><button class="max" type="button" aria-label="Focus Client work"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <h2 id="client-h">Client work</h2>
+        <p>Built for real businesses; the repositories are private.</p>
+        <ul class="list">
+          <li>ERP and CRM systems for businesses</li>
+          <li>Staff and location management with realtime updates (Socket.io)</li>
+          <li>E-commerce storefront and admin</li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="contact" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h" class="contact-h"><a href="mailto:trungthi.le.thi@gmail.com">Email me</a></h2>
-    <p class="contact-mail"><a href="mailto:trungthi.le.thi@gmail.com">trungthi.le.thi@gmail.com</a></p>
-    <p class="contact-vi" lang="vi">Mình là sinh viên, đang tìm vị trí Full-stack Developer (Intern / Fresher). Rất mong được trao đổi với bạn.</p>
+  <section class="win w-note" id="note" aria-labelledby="note-h" data-bar="sun" lang="vi">
+    <div class="win-in">
+      <header class="bar"><span class="bar-t">loi_chao.txt</span><button class="max" type="button" aria-label="Phóng to lời chào"><svg><use href="#max"/></svg></button></header>
+      <div class="body">
+        <h2 id="note-h">Xin chào!</h2>
+        <p>Mình là sinh viên, đang tìm vị trí Full-stack Developer (Intern / Fresher). Rất mong được trao đổi với bạn qua <a href="mailto:trungthi.le.thi@gmail.com">trungthi.le.thi@gmail.com</a>.</p>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="foot">
-  <span>© 2026 Trung Thi</span>
-  <a href="https://github.com/thimao12">github.com/thimao12</a>
-</footer>
+<div class="scrim" hidden></div>
+<svg class="tether" aria-hidden="true"><line/><circle r="6"/></svg>
+<canvas class="wake" aria-hidden="true"></canvas>
+
+<nav class="taskbar" aria-label="Windows">
+  <a class="tb-start" href="#hello">Trung Thi</a>
+  <div class="tb-tabs">
+    <a href="#ai-duo">ai_duo/</a><a href="#fulfillops">fulfillops/</a><a href="#stack">stack/</a><a href="#client">client_work.txt</a>
+  </div>
+  <a class="tb-mail" href="mailto:trungthi.le.thi@gmail.com">Email me</a>
+  <span class="tb-clock" aria-hidden="true"><svg viewBox="0 0 200 90"><use href="#cl"/></svg><time></time></span>
+</nav>
 
 <script src="vendor/gsap.min.js" defer></script>
-<script src="vendor/ScrollTrigger.min.js" defer></script>
-<script src="vendor/SplitText.min.js" defer></script>
+<script src="vendor/Draggable.min.js" defer></script>
+<script src="vendor/InertiaPlugin.min.js" defer></script>
 <script src="main.js" defer></script>
 </body>
 </html>

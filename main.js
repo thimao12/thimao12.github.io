@@ -1,78 +1,158 @@
-// Motion for the live poster. Everything is visible without this file; it only adds the setting sequence,
-// the bar-to-stage curtain, the drawn grid rules, and the test-strip exposure.
+// Daydream Desktop. Content is fully readable without this file; it adds the clock, focus mode,
+// drifting clouds, and drag/throw (GSAP Draggable + Inertia) with a home tether and a speed wake.
 (function () {
   const root = document.documentElement;
-  const done = () => root.classList.add("ready");
-  if (!window.gsap || !window.ScrollTrigger || !window.SplitText) return done();
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const hero = $(".hero");
-  const program = $(".program");
-  const narrowMq = matchMedia("(max-width: 720px)");
-  const narrow = () => narrowMq.matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // zero-size inline blocks sit exactly on a line's baseline
-  const probe = (el) => el.appendChild(Object.assign(document.createElement("i"), {
-    ariaHidden: "true", style: "display:inline-block;width:0;height:0;vertical-align:baseline",
-  }));
-  const thiBase = probe($(".name .l2"));
-  const lastBase = probe($(".program dl > div:last-child dd"));
+  // taskbar clock
+  const time = $(".tb-clock time");
+  const tick = () => {
+    const d = new Date();
+    time.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    time.dateTime = d.toISOString();
+  };
+  tick(); setInterval(tick, 30000);
 
-  // Shared Baseline Rule: the program's last line sits on THI's baseline
-  function placeProgram() {
-    program.classList.toggle("beside", !narrow());
-    if (narrow()) return;
-    hero.style.setProperty("--prog-top", "0px");
-    const delta = thiBase.getBoundingClientRect().top - lastBase.getBoundingClientRect().top;
-    hero.style.setProperty("--prog-top", delta + "px");
+  // focus mode: one window above a scrim, everything else dimmed (works without GSAP)
+  const scrim = $(".scrim"), desk = $(".desk");
+  let focused = null;
+  const btnOf = (w) => $(".max", w);
+  function unfocus() {
+    if (!focused) return;
+    focused.classList.remove("is-focused");
+    btnOf(focused).setAttribute("aria-pressed", "false");
+    focused = null; scrim.hidden = true; desk.classList.remove("has-focus");
+  }
+  function focusWin(w) {
+    unfocus();
+    focused = w; w.classList.add("is-focused"); scrim.hidden = false; desk.classList.add("has-focus");
+    btnOf(w).setAttribute("aria-pressed", "true");
+  }
+  $$(".max").forEach((b) => {
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => { const w = b.closest(".win"); focused === w ? unfocus() : focusWin(w); });
+  });
+  scrim.addEventListener("click", unfocus);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") unfocus(); });
+
+  const ready = () => root.classList.add("ready");
+  if (!window.gsap || !window.Draggable || !window.InertiaPlugin) return ready();
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+
+  let z = 10;
+  const front = (el) => { el.style.zIndex = ++z; };
+
+  // ---- wake: fading marks along a dragged or thrown path; their spacing shows the speed ----
+  const cv = $(".wake"), ctx = cv.getContext("2d");
+  let pts = [], raf = 0;
+  function sizeCanvas() {
+    const r = devicePixelRatio || 1;
+    cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+  sizeCanvas(); addEventListener("resize", sizeCanvas);
+  function draw(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    pts = pts.filter((p) => now - p.t < 560);
+    for (const p of pts) {
+      const a = 1 - (now - p.t) / 560;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3 + 9 * a, 0, Math.PI * 2);
+      ctx.globalAlpha = a * 0.7; ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.globalAlpha = a * 0.45; ctx.lineWidth = 2; ctx.strokeStyle = "#1B2240"; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    raf = pts.length ? requestAnimationFrame(draw) : 0;
+  }
+  function mark(el) {
+    if (reduce) return;
+    const r = el.getBoundingClientRect();
+    pts.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, t: performance.now() });
+    if (!raf) raf = requestAnimationFrame(draw);
   }
 
-  document.fonts.ready.then(() => {
-    // if the fail-safe already showed the page, never hide visible type to replay the intro
-    const late = root.classList.contains("ready");
-    placeProgram();
-    ScrollTrigger.addEventListener("refreshInit", placeProgram);
-    narrowMq.addEventListener("change", () => ScrollTrigger.refresh());
+  // ---- tether: dashed line from the home pin to whatever is away from home ----
+  const teth = $(".tether"), line = $("line", teth), pin = $("circle", teth);
+  let tethered = null;
+  function tether(el) {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const hx = x - gsap.getProperty(el, "x"), hy = y - gsap.getProperty(el, "y");
+    tethered = el; teth.classList.add("on");
+    line.setAttribute("x1", hx); line.setAttribute("y1", hy); line.setAttribute("x2", x); line.setAttribute("y2", y);
+    pin.setAttribute("cx", hx); pin.setAttribute("cy", hy);
+  }
 
-    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-      if (!late) {
-        // the h1 carries aria-label="Trung Thi", so the split chars need no labels of their own
-        const name = SplitText.create(".name .w", { type: "chars", mask: "chars", aria: "none" });
-        done();
-        // 1. the sheet is set once: rule drawn, letters rise out of their baselines, bar slides up, program set beside
-        gsap.timeline({ defaults: { ease: "expo.out" } })
-          .from(".hero-rule", { scaleX: 0, transformOrigin: "left", duration: 1.2 }, 0.05)
-          .from(name.chars, { yPercent: 112, duration: 1.1, stagger: 0.065 }, 0.2)
-          .from(".bar", { yPercent: 100, duration: 0.9 }, 0.45)
-          .from(".bar-in > *", { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.1 }, 1.0)
-          .from(".role", { autoAlpha: 0, x: -32, duration: 0.9 }, 0.95)
-          .from(".program .rule", { scaleX: 0, transformOrigin: "left", duration: 0.9 }, 1.05)
-          .from(".program dl > div", { autoAlpha: 0, x: -24, duration: 0.8, stagger: 0.09 }, 1.15);
-      }
-
-      // 2. the bar becomes the stage: the sheet holds still while the black work section rises out of the bar
-      //    over it, and the name parts as it is covered
-      gsap.timeline({
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6, pin: true, pinSpacing: false, invalidateOnRefresh: true },
-      })
-        .to(".bar-in, .program, .nav, .hero-rule", { autoAlpha: 0, duration: 0.25, ease: "none" }, 0)
-        .to(".name .l1 .w", { xPercent: -16, duration: 1, ease: "none" }, 0)
-        .to(".name .l2 .w", { xPercent: () => (narrow() ? 40 : 34), duration: 1, ease: "none" }, 0);
-
-      // 3. the grid's own rules are drawn as each block arrives
-      $$(".project, .client").forEach((el) => {
-        gsap.from(el, { "--r": 0, duration: 1.1, ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+  // ---- one drag behaviour for windows, chips and clouds ----
+  function grabbable(el, { trigger = el, home = true, bob = null, onPress } = {}) {
+    let back = null;
+    const goHome = () => {
+      if (!home) return;
+      back = gsap.to(el, {
+        x: 0, y: 0, delay: reduce ? 0 : 0.35, duration: reduce ? 0.3 : 1.4,
+        ease: reduce ? "power2.out" : "elastic.out(1, 0.55)",
+        onUpdate: () => tether(el),
+        onComplete: () => { if (tethered === el) teth.classList.remove("on"); bob && bob.resume(); },
       });
-
-      // 4. the stack is exposed band by band, like a test strip under the enlarger
-      gsap.timeline({ scrollTrigger: { trigger: ".strip", start: "top 85%", end: "center 55%", scrub: 0.5, invalidateOnRefresh: true } })
-        .fromTo(".band",
-          { clipPath: () => (narrow() ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 100% 0%)") },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, stagger: 0.18, ease: "power1.out" });
+    };
+    Draggable.create(el, {
+      trigger, type: "x,y", inertia: !reduce, zIndexBoost: false,
+      onPress() { back && back.kill(); bob && bob.pause(); onPress && onPress(); },
+      onDrag() { home ? tether(el) : null; mark(el); },
+      onThrowUpdate() { home ? tether(el) : null; mark(el); },
+      onRelease() { if (!this.isThrowing) goHome(); },
+      onThrowComplete: goHome,
     });
-    done();
+  }
+
+  // windows: bob gently, drag by the title bar, float home
+  const wins = $$(".win");
+  const bobs = new Map();
+  wins.forEach((w, i) => {
+    const inner = $(".win-in", w);
+    const bob = reduce ? null : gsap.to(inner, {
+      y: -9, duration: gsap.utils.random(2.6, 3.8), ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1 + i * 0.3,
+    });
+    bobs.set(w, bob);
+    grabbable(w, { trigger: $(".bar", w), bob, onPress: () => front(w) });
   });
+
+  // stack chips are magnets: throw one, it comes back to its slot
+  $$(".chips li").forEach((c) => {
+    const w = c.closest(".win");
+    grabbable(c, { onPress: () => { front(w); c.style.zIndex = 2; } });
+  });
+
+  // clouds: drift across the sky forever; thrown clouds stay where they land and keep drifting
+  const sky = $(".clouds");
+  const specs = [[8, 210, 62], [22, 140, 80], [38, 260, 48], [55, 170, 70], [70, 230, 56], [14, 120, 90], [47, 150, 75]];
+  const drifts = specs.map(([top, w, sec], i) => {
+    const c = document.createElement("div");
+    c.className = "cloud"; c.style.top = top + "%"; c.style.width = w + "px";
+    c.innerHTML = '<span class="cloud-in"><svg viewBox="0 0 200 90"><use href="#cl"/></svg></span>';
+    sky.appendChild(c);
+    grabbable($(".cloud-in", c), { home: false });
+    const tw = gsap.fromTo(c, { x: () => -w }, {
+      x: () => innerWidth + 40, duration: sec, ease: "none", repeat: -1, invalidateOnRefresh: true,
+    });
+    tw.progress((i * 0.37) % 1);
+    if (reduce) tw.pause();
+    return tw;
+  });
+  addEventListener("resize", () => drifts.forEach((t) => { const p = t.progress(); t.invalidate().progress(p); }));
+
+  // taskbar tabs: jump to the window and nudge it so the eye finds it
+  $$(".taskbar a[href^='#']").forEach((a) => a.addEventListener("click", () => {
+    const w = $(a.getAttribute("href"));
+    if (!w) return;
+    front(w);
+    if (!reduce) gsap.fromTo($(".win-in", w), { scale: 1 }, { scale: 1.035, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out", delay: 0.15 });
+  }));
+
+  // opening: the windows pop onto the desk one after another
+  ready();
+  if (!reduce) {
+    gsap.from($$(".win-in"), { yPercent: 14, scale: 0.94, autoAlpha: 0, duration: 0.9, stagger: 0.09, ease: "expo.out", clearProps: "scale,yPercent" });
+    gsap.from(".taskbar", { yPercent: 140, duration: 0.8, ease: "expo.out", delay: 0.25 });
+  }
 })();
